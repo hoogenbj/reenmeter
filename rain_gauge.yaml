@@ -25,6 +25,7 @@ wifi:
   use_address: 10.0.0.54
 
 # Global variable to store the tip count
+# Global variable to store the tip count
 globals:
   - id: daily_tip_count
     type: int
@@ -44,6 +45,7 @@ time:
               id: daily_tip_count
               value: '0'
           - component.update: daily_tips_sensor
+          - component.update: daily_rain_sensor  # Update the rain sensor at midnight too
 
 # Single Sensor component containing all 3 sensors
 sensor:
@@ -67,7 +69,9 @@ sensor:
             id: daily_tip_count
             value: !lambda 'return id(daily_tip_count) + x;'
         - component.update: daily_tips_sensor
+        - component.update: daily_rain_sensor  # Instantly update rain amount when a tip happens
 
+  # Sensor 1: Raw Counter
   - platform: template
     name: "Daily Rain Tips"
     id: daily_tips_sensor
@@ -77,8 +81,15 @@ sensor:
     lambda: |-
       return id(daily_tip_count);
 
-  - platform: total_daily_energy
+  # Sensor 2: Fixed Daily Rain (Replaces total_daily_energy)
+  - platform: template
     name: "Total Daily Rain"
-    power_id: rain_pulse
+    id: daily_rain_sensor
     unit_of_measurement: "mm"
     icon: "mdi:weather-rainy"
+    state_class: "total_increasing"
+    device_class: "precipitation"
+    accuracy_decimals: 2
+    update_interval: never
+    lambda: |-
+      return id(daily_tip_count) * 0.3537;
