@@ -1,0 +1,53 @@
+esphome:
+  name: reenmeter
+  friendly_name: Reënmeter
+  min_version: 2026.4.0
+  name_add_mac_suffix: false
+
+esp32:
+  variant: esp32
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret reenmeter__encryption_key
+
+# Allow Over-The-Air updates
+ota:
+- platform: esphome
+  encryption:
+
+wifi:
+  ssid: !secret reenmeter__orca_ssid
+  password: !secret reenmeter__orca_password
+  use_address: 10.0.0.54
+time:
+  - platform: homeassistant
+    id: homeassistant_time
+sensor:
+  - platform: pulse_counter
+    pin:
+      number: GPIO12
+      mode: INPUT_PULLUP
+    id: rain_pulse
+    name: "Rainfall Rate"
+    update_interval: 60s
+    # Corrected edge mapping for ESPHome pulse_counter
+    count_mode:
+      rising_edge: DISABLE
+      falling_edge: INCREMENT
+    filters:
+      - multiply: 0.3537
+      - debounce: 50ms
+    unit_of_measurement: "mm/min"
+
+  - platform: total_daily_energy
+    name: "Total Daily Rain"
+    power_id: rain_pulse
+    unit_of_measurement: "mm"
+    icon: "mdi:weather-rainy"
