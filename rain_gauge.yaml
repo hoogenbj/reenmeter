@@ -9,15 +9,12 @@ esp32:
   framework:
     type: esp-idf
 
-# Enable logging
 logger:
 
-# Enable Home Assistant API
 api:
   encryption:
     key: !secret reenmeter__encryption_key
 
-# Allow Over-The-Air updates
 ota:
 - platform: esphome
   encryption:
@@ -26,9 +23,29 @@ wifi:
   ssid: !secret reenmeter__orca_ssid
   password: !secret reenmeter__orca_password
   use_address: 10.0.0.54
+
+# Global variable to store the tip count
+globals:
+  - id: daily_tip_count
+    type: int
+    restore_value: no
+    initial_value: '0'
+
+# Single Time component with the midnight reset automation
 time:
   - platform: homeassistant
     id: homeassistant_time
+    on_time:
+      - seconds: 0
+        minutes: 0
+        hours: 0
+        then:
+          - globals.set:
+              id: daily_tip_count
+              value: '0'
+          - component.update: daily_tips_sensor
+
+# Single Sensor component containing all 3 sensors
 sensor:
   - platform: pulse_counter
     pin:
@@ -37,7 +54,6 @@ sensor:
     id: rain_pulse
     name: "Rainfall Rate"
     update_interval: 60s
-    # Corrected edge mapping for ESPHome pulse_counter
     count_mode:
       rising_edge: DISABLE
       falling_edge: INCREMENT
@@ -45,6 +61,21 @@ sensor:
       - multiply: 0.3537
       - debounce: 50ms
     unit_of_measurement: "mm/min"
+    on_raw_value:
+      then:
+        - globals.set:
+            id: daily_tip_count
+            value: !lambda 'return id(daily_tip_count) + x;'
+        - component.update: daily_tips_sensor
+
+  - platform: template
+    name: "Daily Rain Tips"
+    id: daily_tips_sensor
+    icon: "mdi:counter"
+    state_class: "total_increasing"
+    update_interval: never
+    lambda: |-
+      return id(daily_tip_count);
 
   - platform: total_daily_energy
     name: "Total Daily Rain"
