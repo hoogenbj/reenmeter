@@ -61,7 +61,8 @@ sensor:
       falling_edge: INCREMENT
     filters:
 # original factor 0.3537
-      - multiply: 0.3522727273
+# calibration factor 34mm / 88 tips
+      - multiply: 0.3863636364
       - debounce: 50ms
     unit_of_measurement: "mm/min"
     on_raw_value:
