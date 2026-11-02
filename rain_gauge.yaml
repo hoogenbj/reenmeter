@@ -60,7 +60,8 @@ sensor:
       rising_edge: DISABLE
       falling_edge: INCREMENT
     filters:
-      - multiply: 0.3537
+# original factor 0.3537
+      - multiply: 0.3522727273
       - debounce: 50ms
     unit_of_measurement: "mm/min"
     on_raw_value:
