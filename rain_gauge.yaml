@@ -16,8 +16,8 @@ api:
     key: !secret reenmeter__encryption_key
 
 ota:
-- platform: esphome
-  encryption:
+  - platform: esphome
+    encryption:
 
 wifi:
   ssid: !secret reenmeter__orca_ssid
@@ -60,9 +60,7 @@ sensor:
       rising_edge: DISABLE
       falling_edge: INCREMENT
     filters:
-# original factor 0.3537
-# calibration factor 34mm / 88 tips
-      - multiply: 0.3863636364
+      - multiply: 0.3537
       - debounce: 50ms
     unit_of_measurement: "mm/min"
     on_raw_value:
